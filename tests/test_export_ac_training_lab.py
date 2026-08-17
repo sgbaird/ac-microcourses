@@ -48,6 +48,15 @@ def test_find_image_urls_deduplicates():
     assert find_image_urls(text) == ["https://x/y.png"]
 
 
+def test_find_image_urls_rejects_spoofed_asset_host():
+    # A lookalike host must not be treated as a GitHub asset URL.
+    text = "link https://githubusercontent.com.evil.test/assets/a end"
+    assert find_image_urls(text) == []
+    # The genuine host suffix is accepted.
+    good = "https://foo.githubusercontent.com/assets/a"
+    assert find_image_urls(good) == [good]
+
+
 def test_rewrite_media_links_replaces_remote_with_local():
     mapping = {"https://x/y.png": "../media/abc-y.png"}
     text = "see ![a](https://x/y.png)"

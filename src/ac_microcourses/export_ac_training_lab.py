@@ -86,9 +86,11 @@ def find_image_urls(text: Optional[str]) -> List[str]:
     for match in re.finditer(r"https?://[^\s)<>\"']+", text):
         url = match.group(0)
         lowered = url.lower()
-        if lowered.endswith(_IMAGE_EXTENSIONS) or (
-            "githubusercontent.com" in lowered and "/assets/" in lowered
-        ):
+        host = urlparse(lowered).hostname or ""
+        is_gh_asset = (
+            host == "githubusercontent.com" or host.endswith(".githubusercontent.com")
+        ) and "/assets/" in urlparse(lowered).path
+        if lowered.endswith(_IMAGE_EXTENSIONS) or is_gh_asset:
             urls.append(url)
 
     seen: set = set()
